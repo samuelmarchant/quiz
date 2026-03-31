@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sotheby's Quiz</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #f0ede8; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; padding-bottom: 60px; }
+  .container { background: #fff; width: 420px; min-height: 600px; box-shadow: 0 4px 32px rgba(0,0,0,0.1); display: flex; flex-direction: column; position: relative; }
+
+  /* HEADER */
+  .header { background: #23448D; color: #fff; padding: 22px 28px 18px; position: relative; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-family: 'EB Garamond', serif; font-size: 22px; font-weight: 600; letter-spacing: 0.03em; }
+  .logo span { color: #fff; }
+  .score-badge { background: #E3E6ED; color: #1a1a1a; font-size: 11px; font-weight: 600; padding: 4px 10px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .header-sub { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 4px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .progress-bar-wrap { background: rgba(255,255,255,0.2); height: 2px; margin-top: 16px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: #E3E6ED; transition: width 0.4s ease; }
+
+  /* BODY */
+  .body { padding: 28px; flex: 1; display: flex; flex-direction: column; }
+
+  /* START */
+  .start-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; }
+  .start-screen .big-emoji { font-size: 52px; }
+  .start-screen h2 { font-family: 'EB Garamond', serif; font-size: 28px; color: #1a1a1a; line-height: 1.2; }
+  .start-screen p { font-size: 13px; color: #666; line-height: 1.6; max-width: 280px; }
+  .features { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 4px 0; }
+  .feat-pill { border: 1px solid #ddd; color: #555; font-size: 11px; font-weight: 500; padding: 4px 10px; letter-spacing: 0.04em; text-transform: uppercase; }
+
+  /* QUIZ */
+  .q-label { font-size: 10px; color: #23448D; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 8px; }
+  .q-emoji { font-size: 36px; text-align: center; margin: 6px 0 14px; }
+  .q-text { font-family: 'EB Garamond', serif; font-size: 19px; color: #1a1a1a; line-height: 1.45; margin-bottom: 22px; }
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .opt-btn { background: #fff; border: 1px solid #ddd; padding: 12px 14px; text-align: left; cursor: pointer; font-size: 13px; color: #333; font-family: 'Inter', sans-serif; font-weight: 400; transition: all 0.15s; display: flex; align-items: center; gap: 12px; }
+  .opt-btn:hover:not(:disabled) { border-color: #23448D; background: #f0f4fa; }
+  .opt-btn.correct { background: #f0f7f0; border-color: #2d7a2d; color: #1a4a1a; }
+  .opt-btn.wrong { background: #fdf0f0; border-color: #c8102e; color: #8b0000; }
+  .opt-btn:disabled { cursor: default; }
+  .opt-letter { width: 24px; height: 24px; min-width: 24px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #888; }
+  .opt-btn.correct .opt-letter { border-color: #2d7a2d; background: #2d7a2d; color: #fff; }
+  .opt-btn.wrong .opt-letter { border-color: #c8102e; background: #c8102e; color: #fff; }
+  .feedback { margin-top: 14px; padding: 12px 14px; font-size: 12px; line-height: 1.5; border-left: 3px solid transparent; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { border-color: #2d7a2d; background: #f5faf5; color: #1a4a1a; }
+  .feedback.wrong { border-color: #c8102e; background: #fdf5f5; color: #6b0000; }
+
+  /* BUTTONS */
+  .btn-primary { background: #23448D; color: #fff; border: none; padding: 13px 28px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: opacity 0.2s; font-family: 'Inter', sans-serif; }
+  .btn-primary:hover { opacity: 0.8; }
+  .next-btn { margin-top: 18px; width: 100%; background: #23448D; color: #fff; border: none; padding: 13px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; display: none; transition: opacity 0.2s; font-family: 'Inter', sans-serif; }
+  .next-btn:hover { opacity: 0.8; }
+  .next-btn.show { display: block; }
+  .btn-secondary { background: #fff; color: #1a1a1a; border: 1px solid #ddd; padding: 13px 28px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: opacity 0.2s; font-family: 'Inter', sans-serif; }
+  .btn-secondary:hover { opacity: 0.8; }
+
+  /* RESULTS */
+  .results { text-align: center; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+  .result-emoji { font-size: 52px; }
+  .result-score { font-family: 'EB Garamond', serif; font-size: 52px; font-weight: 600; color: #1a1a1a; line-height: 1; }
+  .result-label { font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 0.12em; }
+  .result-divider { width: 40px; height: 2px; background: #23448D; }
+  .result-msg { font-family: 'EB Garamond', serif; font-size: 18px; color: #1a1a1a; line-height: 1.3; }
+  .result-sub { font-size: 12px; color: #888; max-width: 260px; line-height: 1.6; }
+  .result-prev { font-size: 11px; color: #999; letter-spacing: 0.04em; margin-top: -4px; }
+  .result-prev span { color: #23448D; font-weight: 600; }
+  .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">SOTHEBY<span>'</span>S</div>
+      <div class="score-badge" id="scoreBadge">Score: 0/10</div>
+    </div>
+    <div class="header-sub">Auction House Quiz</div>
+    <div class="progress-bar-wrap" id="progressWrap" style="display:none">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="start-screen" id="startScreen">
+      <div class="big-emoji">🔨</div>
+      <h2>How Well Do You Know the Auction World?</h2>
+      <p>Test your knowledge of Sotheby's terminology — from hammer prices to private sales.</p>
+      <div class="features">
+        <div class="feat-pill">🎯 10 Questions</div>
+        <div class="feat-pill">🧠 3 Options</div>
+        <div class="feat-pill">📚 100-term bank</div>
+      </div>
+      <button class="btn-primary" onclick="startQuiz()">Begin →</button>
+    </div>
+    <div id="quizScreen" class="hidden">
+      <div class="q-label" id="qLabel">Question 1 of 10</div>
+      <div class="q-emoji" id="qEmoji"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Continue →</button>
+      <button class="btn-secondary" id="startOverBtn" style="margin-top:10px;width:100%;padding:13px;display:block;" onclick="goHome()">Start Over</button>
+    </div>
+    <!-- CONFIRM MODAL -->
+    <div id="confirmModal" class="hidden" style="position:absolute;inset:0;background:rgba(255,255,255,0.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px;text-align:center;z-index:10;">
+      <div style="font-size:36px;">⚠️</div>
+      <div style="font-family:'EB Garamond',serif;font-size:22px;color:#1a1a1a;line-height:1.3;">Are you sure?</div>
+      <div style="font-size:13px;color:#888;max-width:240px;line-height:1.6;">Your progress will be lost and you'll return to the start screen.</div>
+      <div style="display:flex;gap:10px;margin-top:4px;">
+        <button class="btn-secondary" style="padding:12px 24px;" onclick="dismissConfirm()">Cancel</button>
+        <button class="btn-primary" style="padding:12px 24px;" onclick="confirmHome()">Yes, Start Over</button>
+      </div>
+    </div>
+
+    <div id="resultsScreen" class="hidden results">
+      <div class="result-emoji" id="resultEmoji">🏆</div>
+      <div class="result-score" id="resultScore">0/10</div>
+      <div class="result-label">Final Score</div>
+      <div class="result-divider"></div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="result-sub" id="resultSub"></div>
+      <div class="result-prev hidden" id="prevScoreWrap">Previous score: <span id="prevScore"></span></div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="goHome()">← Home</button>
+        <button class="btn-primary" onclick="restartQuiz()">Play Again →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="position:fixed;bottom:0;left:0;right:0;text-align:center;padding:10px;background:#e8e4de;border-top:1px solid #d0cbc4;font-size:10px;color:#444;letter-spacing:0.07em;font-family:'Inter',sans-serif;">
+  PRESS
+  <kbd style="background:#fff;border:1px solid #999;border-bottom:2px solid #999;padding:2px 6px;font-size:10px;color:#222;border-radius:3px;">A</kbd>
+  <kbd style="background:#fff;border:1px solid #999;border-bottom:2px solid #999;padding:2px 6px;font-size:10px;color:#222;border-radius:3px;">B</kbd>
+  <kbd style="background:#fff;border:1px solid #999;border-bottom:2px solid #999;padding:2px 6px;font-size:10px;color:#222;border-radius:3px;">C</kbd>
+  TO ANSWER &nbsp;·&nbsp;
+  <kbd style="background:#fff;border:1px solid #999;border-bottom:2px solid #999;padding:2px 6px;font-size:10px;color:#222;border-radius:3px;">↵</kbd>
+  TO CONTINUE &nbsp;·&nbsp;
+  <kbd style="background:#fff;border:1px solid #999;border-bottom:2px solid #999;padding:2px 6px;font-size:10px;color:#222;border-radius:3px;">H</kbd>
+  HOME
+</div>
+
+<script>
+const questions = [
+  { emoji:"🔨", q:"What is the 'Hammer Price'?", opts:["The winning bid when the auctioneer's hammer falls","The total paid by the buyer including all premiums","A handling charge levied by Sotheby's on each lot"], explain:"✅ The hammer price is the winning bid — it does not include the buyer's premium added on top." },
+  { emoji:"🤫", q:"What is the 'Reserve Price'?", opts:["A confidential minimum price agreed between Sotheby's and the consignor","The opening bid published in the sale catalogue","The percentage rate used to calculate the buyer's premium"], explain:"✅ The reserve is confidential and must be set at or below the low estimate. If bidding falls short, the lot won't sell." },
+  { emoji:"📋", q:"What does 'Consignment' mean?", opts:["An owner entrusting property to an auction house to sell on their behalf","A buyer arranging to pay for a lot in instalments","Sotheby's committing to a guaranteed minimum sale price"], explain:"✅ The consignor entrusts their property to Sotheby's to act as their agent at auction." },
+  { emoji:"💰", q:"What is the 'Buyer's Premium'?", opts:["An additional amount above the hammer price paid as part of the total purchase price","A loyalty discount offered to repeat bidders at Sotheby's","The seller's commission that is deducted from the hammer price"], explain:"✅ On top of the hammer price, buyers pay a premium — always factor this in before bidding!" },
+  { emoji:"🛒", q:"If a lot is 'Bought-In', what happened?", opts:["Bidding didn't reach the reserve so the lot remains unsold","A Sotheby's employee purchased the lot on behalf of the house","The lot was acquired privately before the auction began"], explain:"✅ 'Bought-in' means no bids met the reserve — the lot returns to its owner unsold." },
+  { emoji:"📱", q:"What is an 'Absentee Bid'?", opts:["A bid placed by someone who cannot attend the auction in person","A bid placed by a Sotheby's specialist on behalf of the house","A bid that was formally rejected by the auctioneer"], explain:"✅ Also called a 'commission bid' — you set your maximum and Sotheby's executes it at the lowest possible price." },
+  { emoji:"📜", q:"What is 'Provenance'?", opts:["The documented chain of ownership history of an artwork","The opening bid set by specialists before the sale","A written condition report prepared ahead of auction"], explain:"✅ Provenance traces ownership back to creation — it can significantly impact an object's value." },
+  { emoji:"🌐", q:"Which tool powers search on sothebys.com?", opts:["Algolia","Snowflake, Sotheby's central data warehouse","Brightspot, the website content management system"], explain:"✅ Algolia is the search engine behind sothebys.com and several internal tools." },
+  { emoji:"🏷️", q:"What does 'No Reserve' mean on a lot?", opts:["The lot will sell regardless of the final bid price","The lot carries an especially high confidential reserve","The lot has been withdrawn from sale before bidding begins"], explain:"✅ No reserve means the highest bidder wins — no matter how low the price!" },
+  { emoji:"🤝", q:"What is a 'Private Sale' at Sotheby's?", opts:["A negotiated deal conducted outside the auction directly between buyer and seller","An exclusive auction held in a private room for top-tier clients only","A sale format where only telephone bids are accepted"], explain:"✅ Private sales are bespoke negotiated deals — ideal for discretion, speed, and price control." },
+  { emoji:"🧾", q:"What is an 'Estimate'?", opts:["A low–high range indicating what experts think a lot might sell for at auction","The reserve price agreed confidentially with the consignor","The final hammer price achieved when the lot is sold"], explain:"✅ Estimates are published in the catalogue and form the basis for establishing the reserve price." },
+  { emoji:"🏦", q:"What does 'ADM' (Admin) refer to at Sotheby's?", opts:["Part of Viking — the internal tool used to build out a sale and register clients","A client-facing portal where buyers place and track their bids","An anti-money-laundering database used by the compliance team"], explain:"✅ ADM is the admin side of Viking, Sotheby's internal auction software." },
+  { emoji:"📊", q:"What is 'Adobe Analytics' used for at Sotheby's?", opts:["A marketing analytics tool used to optimise advertising campaigns","A platform for managing and tracking client consignments","A system for monitoring shipping and logistics of sold lots"], explain:"✅ Adobe Analytics helps Sotheby's optimise its marketing and advertising campaigns." },
+  { emoji:"💹", q:"What does 'Aggregate Performance' refer to?", opts:["Total sales of the company across all channels and categories","The average hammer price achieved across a single sale","The buyer's premium rate applied uniformly across all categories"], explain:"✅ Aggregate performance reflects total company sales — the sum of all those intense bidding wars!" },
+  { emoji:"📈", q:"What does 'Amplitude' do at Sotheby's?", opts:["An analytics package monitoring how tools are used by clients and staff","A payment processing system that handles all post-sale invoices","A catalogue management tool used to log lot descriptions"], explain:"✅ Amplitude tracks usage of Sotheby's tools by both clients and internal staff." },
+  { emoji:"🏛️", q:"What is 'AML'?", opts:["Anti-Money Laundering — the regulatory compliance framework","Auction Management Liaison — a client-facing coordination role","Asset Management Listing — a record of consigned property"], explain:"✅ AML stands for Anti-Money Laundering — a key compliance framework in the art market." },
+  { emoji:"🔍", q:"What is an 'Appraisal'?", opts:["A formal evaluation of fair market value and/or insurance value of property","The opening bid set by Sotheby's specialists before a sale","A written description of the physical condition of a work"], explain:"✅ Appraisals assess fair market value (auction) or replacement cost (insurance)." },
+  { emoji:"🎨", q:"What is the 'Artist Resale Right' (Droit de Suite)?", opts:["A royalty owed to living artists or their estates each time a work is resold","A fee paid by Sotheby's to insure artworks during transit and sale","An authenticity certificate issued to the buyer at point of sale"], explain:"✅ Under EU/UK law, living artists (or estates within 70 years of death) receive a royalty when their work is resold." },
+  { emoji:"⚠️", q:"What does 'As Is' mean when Sotheby's sells property?", opts:["The property is sold with all existing faults and imperfections as found","The work is accompanied by a full condition and authenticity guarantee","The lot is eligible for return to Sotheby's if damage is discovered later"], explain:"✅ 'As is' means buyers should inspect carefully — Sotheby's makes no guarantees about condition." },
+  { emoji:"🎙️", q:"What does an auctioneer signal when a lot fails to meet its reserve?", opts:["A 'pass' — indicating the lot has not sold","Announcing 'sold' and moving directly on to the next lot","Immediately relisting the lot at a lower opening bid"], explain:"✅ If the reserve isn't met, the auctioneer passes the lot — it goes unsold." },
+  { emoji:"📂", q:"What is the 'Auction Catalog' platform used for?", opts:["Creating and writing Catalogue Notes that appear on Marketplace and Lot PDPs","Registering and verifying bidders on the day of the sale","Tracking payment status and issuing invoices post-sale"], explain:"✅ The Auction Catalog platform is where specialists write the lot descriptions that appear online and in print." },
+  { emoji:"📉", q:"What does 'BI' stand for at Sotheby's?", opts:["Business Intelligence — responsible for building reports in Tableau","Bidder Intelligence — a compliance team tracking client activity","Brand Identity — the team overseeing Sotheby's visual guidelines"], explain:"✅ The BI team builds reports and dashboards in Tableau for the business." },
+  { emoji:"🪜", q:"What is a 'Bid Increment'?", opts:["The amount by which the auctioneer increases bidding at each step","The buyer's premium percentage added to the hammer price","The minimum reserve a consignor is permitted to set on a lot"], explain:"✅ Bid increments are typically ~10% of the previous bid, rounded at the auctioneer's discretion." },
+  { emoji:"🆔", q:"What is 'Bidder Account Status'?", opts:["A tiered verification level that controls a client's bidding rights","An internal record of every auction result associated with an account","A nickname for the paddle number assigned to a bidder at registration"], explain:"✅ Bidder Account Status is a tiered system that controls what a registered client is permitted to bid on." },
+  { emoji:"💳", q:"What is the 'Bottom Line' at Sotheby's?", opts:["Net income after all costs, fees, taxes and interest are deducted","The lowest published estimate on any lot in a given sale","The confidential reserve price agreed with the consignor"], explain:"✅ The bottom line is net profit — it affects Sotheby's ability to invest in people, technology, and growth." },
+  { emoji:"📧", q:"What is 'Braze' used for at Sotheby's?", opts:["An email sending provider used by Marketing to engage clients","An internal project management tool used by the P&T team","A platform used by specialists to write and publish catalogue notes"], explain:"✅ Braze is the email marketing platform Sotheby's uses to communicate with clients." },
+  { emoji:"🖥️", q:"What is 'Brightspot'?", opts:["A content management tool used to publish text and images to sothebys.com","A payment processing platform for handling post-sale transactions","A client-facing portal for submitting consignment requests online"], explain:"✅ Brightspot is the CMS used to publish editorial and content on sothebys.com." },
+  { emoji:"❌", q:"What is 'Buyer Default'?", opts:["When a winning bidder fails to complete payment after the sale","When a bidder withdraws a live bid before the hammer has fallen","When Sotheby's formally rejects a bid as procedurally invalid"], explain:"✅ Buyer default occurs when the winning bidder doesn't pay — a serious breach of the Conditions of Business." },
+  { emoji:"📒", q:"What is 'CAT' at Sotheby's?", opts:["The Cataloguing System used to produce Sotheby's sale catalogues","A client acquisition tool used by relationship managers","A compliance terminal for authorising premium lot bidding"], explain:"✅ CAT is the Cataloguing System that produces Sotheby's printed and online sale catalogues." },
+  { emoji:"🕯️", q:"What is 'Chandelier Bidding'?", opts:["The auctioneer placing fictitious bids to stimulate real bidding up to the reserve","A form of telephone bidding from a private room in the saleroom","Placing anonymous bids through a registered third-party art advisor"], explain:"✅ Chandelier bidding simulates bids up to the reserve to encourage genuine bidders to engage." },
+  { emoji:"🏢", q:"Who is Christie's?", opts:["A leading art and luxury auction house and a close competitor to Sotheby's","The parent company that owns and operates Sotheby's globally","Sotheby's dedicated private sales and advisory division"], explain:"✅ Christie's is one of Sotheby's main competitors in the global auction market." },
+  { emoji:"👤", q:"What is 'Client Canvas'?", opts:["Central repository of client information including contact details, RM, and activity","A design tool used by the marketing team to create campaign materials","The interface through which clients submit potential consignments online"], explain:"✅ Client Canvas is Sotheby's central CRM repository for all client data and transaction history." },
+  { emoji:"📝", q:"What is a 'Condition Report'?", opts:["A written description of the physical condition of a work, prepared by specialists","A pricing estimate prepared by the valuation team before auction","A summary of a lot's exhibition and publication history"], explain:"✅ Condition reports help buyers understand the physical state of a work before bidding." },
+  { emoji:"📃", q:"What are the 'Conditions of Business'?", opts:["The legal terms under which Sotheby's and the consignor agree to sell a lot","Sotheby's internal employment and HR policies for specialist staff","The published buyer's premium rate schedule for each sale category"], explain:"✅ The Conditions of Business govern every auction transaction — always read them before bidding!" },
+  { emoji:"🏷️", q:"What is the 'Consignor'?", opts:["The owner who transfers property to Sotheby's to act as their agent for sale","The auctioneer who manages and presents the lot during the sale","A Sotheby's specialist who authenticates and values the property"], explain:"✅ The consignor is the seller — they entrust their property to Sotheby's to sell on their behalf." },
+  { emoji:"🗂️", q:"What is a 'Designation Line' in a catalogue entry?", opts:["An optional line identifying the consignor by name or title, such as 'Property of a Distinguished Collector'","The lot number printed in bold at the top of each catalogue entry","The published low and high estimate range for the lot"], explain:"✅ Designation lines appear at the consignor's discretion — they can add prestige or intrigue to a lot." },
+  { emoji:"🔎", q:"What is 'EDD'?", opts:["Enhanced Due Diligence — additional checks applied to high-risk clients or jurisdictions","An electronic reporting dashboard used by the Business Intelligence team","A data format used to display estimate information in the catalogue"], explain:"✅ EDD (Enhanced Due Diligence) is triggered for high-risk clients or jurisdictions as part of compliance." },
+  { emoji:"🗄️", q:"What is 'EOS' (also known as Object Vault)?", opts:["The Enterprise Object Service used by GFA for proactive sourcing of artworks","An email operations system managing outbound client communications","An external online marketplace for buying and selling art and objects"], explain:"✅ EOS (recently renamed Object Vault) is used by Global Fine Art for proactive sourcing efforts." },
+  { emoji:"📐", q:"What is an 'Exhibition History'?", opts:["A listing of museum or gallery exhibitions in which a lot has appeared","A record of every auction the lot has featured in, with prices realised","A full chain of ownership from the date of creation to the present day"], explain:"✅ Inclusion in important exhibitions can enhance the cultural significance and value of a work." },
+  { emoji:"🎓", q:"What is a Sotheby's 'Specialist'?", opts:["An expert in a specific field of collecting who belongs to a department","A client services agent who handles telephone and absentee bids","A technician responsible for managing the Viking auction software"], explain:"✅ Specialists are often scholars with distinguished careers who publish, lecture, and curate in their field." },
+  { emoji:"⚖️", q:"What is 'Fair Market Value'?", opts:["An appraiser's opinion of an object's likely sale price between a willing seller and willing buyer","The confidential reserve price agreed between Sotheby's and the consignor","The hammer price plus buyer's premium — the full amount paid at auction"], explain:"✅ An auction is considered a measure of fair market value — it's an open, competitive process." },
+  { emoji:"🪄", q:"What is 'Fair Warning'?", opts:["A warning given by the auctioneer that the hammer is about to fall — a final chance to bid","A legal notice issued to a client who has defaulted on a payment","The published low estimate, indicating the minimum expected sale price"], explain:"✅ 'Fair warning' is the auctioneer's final prompt before bringing the gavel down." },
+  { emoji:"🎨", q:"What does 'GFA' stand for at Sotheby's?", opts:["Global Fine Art — a specialist division covering Contemporary, Impressionist, Asian and other categories","Global Finance and Accounting — the team managing all financial reporting","Global Fulfilment Administration — handling post-sale shipping and logistics"], explain:"✅ GFA (Global Fine Art) is one of Sotheby's key specialist divisions, covering many major art categories." },
+  { emoji:"🛡️", q:"What is a 'Guarantee' in the context of a Sotheby's sale?", opts:["A commitment to pay the consignor a minimum amount regardless of the auction outcome","A certificate issued to the buyer confirming the authenticity of the work","A pledge by the buyer to complete full payment within 30 days of the sale"], explain:"✅ A guarantee protects the consignor — it may be provided by Sotheby's, a third party, or jointly." },
+  { emoji:"⬆️", q:"What does a 'Guarantee Line' indicate in the auction catalogue?", opts:["Key authenticity and attribution information set in bold, signalling a financial guarantee is in place","The lot's confidential reserve price as agreed with the consignor","The date, time and physical location of the auction for that lot"], explain:"✅ The guarantee line highlights key lot facts and signals a financial guarantee is in place." },
+  { emoji:"🚨", q:"What are 'HRJ'?", opts:["High Risk Jurisdictions — countries requiring additional compliance scrutiny","High Revenue Jobs — internal sales performance targets set by management","Historical Record Journals — provenance documentation archived by specialists"], explain:"✅ HRJ stands for High Risk Jurisdictions — these trigger enhanced compliance checks." },
+  { emoji:"🔒", q:"What is an 'Irrevocable Bid'?", opts:["A binding third-party commitment that guarantees a lot will sell at auction","A bid that cannot be increased or adjusted once submitted by the client","A bid placed by the consignor on their own lot to protect the reserve"], explain:"✅ An irrevocable bid is a binding third-party commitment — it guarantees the lot will sell." },
+  { emoji:"🔐", q:"What is 'InfoSec' at Sotheby's?", opts:["The information security team that approves all customer-facing and internal applications","An external cyber insurance provider covering data breaches","A secure document storage system used by the compliance department"], explain:"✅ InfoSec approves all of Sotheby's customer-facing and internal tooling for security compliance." },
+  { emoji:"📲", q:"What is the 'Internal Sale Results App'?", opts:["A mobile application allowing staff to observe key sale metrics such as sell-through rate","The app used by clients to track their bids and purchases in real time","The tool auctioneers use to manage bidding from the rostrum during a live sale"], explain:"✅ The Internal Sale Results App lets staff monitor live sale performance metrics on their phones." },
+  { emoji:"💻", q:"What is 'Intune' at Sotheby's?", opts:["An endpoint management system for laptops and iPhones across the organisation","A client-facing digital bidding platform used during live auctions","An analytics dashboard used to track auction performance and results"], explain:"✅ Intune manages Sotheby's endpoint devices — laptops and iPhones across the organisation." },
+  { emoji:"🗃️", q:"What is 'Jira' used for at Sotheby's?", opts:["A project management and issue-tracking tool for the Product & Technology team","A system for managing auction lots, estimates and reserve prices","A client relationship management platform used by relationship managers"], explain:"✅ Jira is the P&T team's project management and issue-tracking tool." },
+  { emoji:"🔔", q:"What does 'Knocked Down' mean in the saleroom?", opts:["The hammer falling to end bidding — as in 'knocked down at $1 million'","A lot that failed to reach its reserve and was passed by the auctioneer","A lot that was formally withdrawn from sale before bidding commenced"], explain:"✅ When the hammer falls and bidding ends, the lot is said to be 'knocked down' at that price." },
+  { emoji:"🪪", q:"What is 'KYC'?", opts:["Know Your Customer — a compliance process for verifying client identity","Keep Your Catalogue — an internal term for retaining unsold lot records","Key Yield Calculation — a financial metric used to assess sale profitability"], explain:"✅ KYC (Know Your Customer) is a core compliance requirement before Sotheby's can transact with clients." },
+  { emoji:"🌍", q:"What are Sotheby's 'Live Auctions'?", opts:["Sales held in one of Sotheby's salesrooms with an auctioneer fielding bids by phone, online and in person","Auctions conducted exclusively on sothebys.com with no live auctioneer present","Private sales conducted in real time through the Sotheby's mobile app"], explain:"✅ Live auctions combine the energy of the saleroom with online and telephone bidding from around the world." },
+  { emoji:"🎁", q:"What is a 'Lot'?", opts:["An individual object or group of objects offered for sale as a single unit at auction","The published low and high estimate range for a work in the catalogue","A discrete section of the printed auction catalogue covering one category"], explain:"✅ A lot is the basic unit of an auction — it could be a single painting or an entire collection." },
+  { emoji:"🔣", q:"What are 'Lot Symbols' in the catalogue?", opts:["Small symbols indicating important notes such as a guarantee or absence of reserve","The lot number printed prominently next to the estimate range","A condition rating system assigned to each lot by Sotheby's specialists"], explain:"✅ Lot symbols flag important details — always check them before bidding!" },
+  { emoji:"📊", q:"What does 'Market Share' mean for Sotheby's?", opts:["Sotheby's total sales as a percentage of total industry sales in the same period","The total number of lots offered for sale across all auctions in a season","The proportion of online versus live auction sales in a given year"], explain:"✅ Market share shows how dominant Sotheby's is relative to the overall auction market." },
+  { emoji:"🌟", q:"What are 'Marquee Auctions'?", opts:["Sotheby's high-profile global livestreamed Evening Auctions with specialists fielding bids across continents","Small specialist sales held privately for a select group of invited collectors","Dedicated watch and jewellery sales held exclusively in the Geneva saleroom"], explain:"✅ Marquee auctions are Sotheby's flagship sales — the November 2021 series attracted nearly 1 million viewers!" },
+  { emoji:"📩", q:"What is a 'Maximum Bid'?", opts:["The highest amount you wish to bid — Sotheby's executes it at the lowest price possible","The auctioneer's suggested opening ask to initiate bidding on a lot","The reserve price multiplied by the standard bid increment factor"], explain:"✅ Your maximum bid is your ceiling — Sotheby's won't exceed it, and will try to secure the lot below it." },
+  { emoji:"🖼️", q:"What is Sotheby's 'Metaverse'?", opts:["An immersive destination for collectors of digital art and NFTs","A virtual reality training environment used to onboard new specialist staff","Sotheby's dedicated online platform for buying and selling luxury watches"], explain:"✅ Sotheby's Metaverse launched in October 2021 and generated over $18M in NFT sales in its first three months." },
+  { emoji:"📬", q:"What is 'Mimecast' used for at Sotheby's?", opts:["Email security and archival across the organisation","Managing shipping documentation and logistics for sold lots","Delivering client invoices and payment confirmations after a sale"], explain:"✅ Mimecast provides email security and archiving for Sotheby's communications." },
+  { emoji:"☁️", q:"What is 'Nasuni'?", opts:["The cloud storage platform behind all of Sotheby's file shares","A cloud-based analytics tool for visualising auction performance data","A valuation software platform used by specialists to price consignments"], explain:"✅ Nasuni is the cloud storage backbone for Sotheby's file sharing across the business." },
+  { emoji:"🖼️", q:"What is an 'NFT'?", opts:["A Non-Fungible Token — a unique blockchain identifier certifying ownership of a digital or physical asset","A New Fine Art Transaction — a specialist category of private sale","A Notarial Fiduciary Trust — a legal structure used in high-value estate sales"], explain:"✅ NFTs use blockchain to certify ownership and authenticity — Sotheby's has been a major player in this space." },
+  { emoji:"🚢", q:"What does the 'Operations' team handle at Sotheby's?", opts:["Shipping, art handling, gallery preparation, and pre/post-sale client experience","Client relationship management and the negotiation of consignment agreements","Technology infrastructure, auction software and digital product development"], explain:"✅ Operations keeps the physical side of auctions running — from moving art to beautifying the gallery space." },
+  { emoji:"💻", q:"What are Sotheby's 'Online Auctions'?", opts:["Sales conducted exclusively on sothebys.com with a multi-day bidding period and independently closing lots","Auctions with a live auctioneer in the room, streamed to global online viewers","Private sales facilitated in real time through the Sotheby's mobile application"], explain:"✅ Online Auctions run for 10–14 days on sothebys.com — demand surged during COVID-19 in 2020." },
+  { emoji:"🏗️", q:"What is the 'Overhead Premium'?", opts:["A 1% fee charged to all auction buyers, covering facilities and administrative overhead","An additional charge applied to consignors for professional catalogue photography","A supplementary seller commission on lots that significantly exceed their high estimate"], explain:"✅ The Overhead Premium is charged to all auction buyers globally and covers facilities and handling costs." },
+  { emoji:"🛠️", q:"What does 'P&T' stand for at Sotheby's?", opts:["Product & Technology — managing information, software and digital client engagement","Pricing & Transactions — the team overseeing all financial and invoicing processes","Photography & Typography — the creative team responsible for catalogue production"], explain:"✅ P&T (Product & Tech) sets the digital foundation for everything from lot data to the client website." },
+  { emoji:"🎾", q:"What is a 'Paddle'?", opts:["A numbered object raised by a bidder to signal a bid to the auctioneer","The published opening bid amount set by Sotheby's before the sale starts","An additional fee charged to clients who choose to bid by telephone"], explain:"✅ You register, receive a numbered paddle, and raise it to bid. Simple — and exhilarating!" },
+  { emoji:"🧾", q:"What is a 'PDP'?", opts:["Product Detail Page — the individual lot or item page on sothebys.com","Pre-Delivery Protocol — the process for arranging shipping of purchased lots","Provenance Documentation Package — a bundle of ownership records for a work"], explain:"✅ PDP stands for Product Detail Page — the individual page for each lot or buy-now item on the website." },
+  { emoji:"🏦", q:"What is 'PEP' in compliance terms?", opts:["Politically Exposed Person — a designation that often triggers Enhanced Due Diligence","Pre-Emption Period — a right of first refusal on a lot before it goes to auction","Payment Extension Protocol — a formal process for deferring post-sale settlement"], explain:"✅ A PEP faces extra scrutiny due to their public role and the associated risk of corruption." },
+  { emoji:"📸", q:"What is the purpose of 'Photography' at Sotheby's?", opts:["Every lot is professionally photographed for documentary and promotional use in catalogues and online","Images are captured exclusively for use on Sotheby's social media channels","Photographs are created to serve as condition records for insurance purposes only"], explain:"✅ Photography is how buyers first encounter lots — it's a crucial part of the auction process." },
+  { emoji:"📄", q:"What is a 'PLP'?", opts:["Product Listing Page — the browsable grid of lots or items on sothebys.com","Provenance Listing Protocol — the standard format for documenting ownership history","Pre-Lot Pricing — the estimates set by specialists in advance of each sale"], explain:"✅ PLP is the Product Listing Page — where buyers browse lots or buy-now items in a grid view." },
+  { emoji:"🪪", q:"What is 'POA' in compliance?", opts:["Proof of Address — a document collected as part of client identity verification","Power of Attorney — legal authorisation to bid on behalf of another individual","Pre-Ownership Agreement — a contract governing the consignment of property"], explain:"✅ POA (Proof of Address) is collected as part of KYC/AML client verification." },
+  { emoji:"💎", q:"What is a 'Premium Lot'?", opts:["A lot requiring additional client vetting before bidding, due to its value or significance","Any lot carrying a presale estimate above one million dollars","A lot offered with a full financial guarantee provided by Sotheby's"], explain:"✅ Premium lots require bidders to contact the Bids Department in advance — financial references may be required." },
+  { emoji:"🏛️", q:"What is a 'Presale Exhibition'?", opts:["A free public display of all lots in the days before the auction, with specialists on hand","A private viewing reserved exclusively for registered consignors and their advisors","An online-only preview available to clients who have pre-registered to bid"], explain:"✅ Presale exhibitions are free and open to the public — a great chance to inspect lots in person before bidding." },
+  { emoji:"💵", q:"What is the 'Price Realised'?", opts:["The final total paid including all premiums — distinct from the hammer price alone","The auctioneer's pre-sale estimate for the lot as published in the catalogue","The consignor's minimum acceptable price agreed confidentially with Sotheby's"], explain:"✅ Price realised = hammer price + buyer's premium + overhead premium — the true total cost." },
+  { emoji:"🤫", q:"What is a 'Private Treaty Sale'?", opts:["A direct negotiated sale between buyer and seller, conducted outside of auction","A sale carried out entirely by telephone with no public bidding process","A sale in which the identities of both buyer and seller are kept strictly confidential"], explain:"✅ Private treaty sales are direct deals — no auction, just a negotiated price between buyer and seller." },
+  { emoji:"🔄", q:"What is 'Proxy Bidding'?", opts:["Automatic incremental bidding on your behalf up to a pre-set maximum amount","Bidding carried out by a Sotheby's representative on behalf of an absent client","Placing bids through a registered third-party art advisor or intermediary"], explain:"✅ Proxy bidding automatically increases your bid incrementally up to your maximum — so you never overpay." },
+  { emoji:"⚡", q:"What is a 'Quick Bid'?", opts:["A faster way to increase your bid to the next increment, available during advance bidding","A reserve price adjusted downward by Sotheby's at the last minute before the sale","A bid placed within the final 60 seconds of a closing online auction lot"], explain:"✅ Quick Bid lets you swipe or click to the next increment fast — only available during advance bidding." },
+  { emoji:"🔁", q:"What does 'Relist' mean?", opts:["Offering an unsold lot again in a future auction sale","Reissuing a sold lot's invoice following a post-sale payment error","Updating lot catalogue information after a factual error is discovered"], explain:"✅ If a lot doesn't sell, it can be relisted in a future auction — another shot at finding the right buyer." },
+  { emoji:"📋", q:"What is the 'Reserve' or 'Reserve Price'?", opts:["The confidential minimum price agreed between the consignor and Sotheby's — if not reached, the lot is unsold","The publicly advertised starting bid listed at the bottom of the catalogue entry","The hammer price before any buyer's premium or overhead premium is added"], explain:"✅ The reserve protects the seller — if bidding falls short, the lot is bought-in and returned to its owner." },
+  { emoji:"🤝", q:"Who are 'RMs' at Sotheby's?", opts:["Relationship Managers — client-facing account managers who build long-term client relationships","Risk Managers — compliance officers who oversee AML and KYC procedures","Revenue Monitors — a finance team that tracks and reports on sale performance"], explain:"✅ RMs (Relationship Managers) are the key client contacts, managing Sotheby's most important relationships." },
+  { emoji:"🔢", q:"What is a 'Sale Number'?", opts:["A unique identifier given to every Sotheby's auction — with the first letter denoting the location","The total count of lots offered across a specific auction or sale series","The paddle number assigned to a client when they register to bid in a sale"], explain:"✅ Sale numbers are unique identifiers — 'L' = London, 'N' = New York. They appear on every catalogue." },
+  { emoji:"💻", q:"What is 'SAP' used for at Sotheby's?", opts:["Recording all financial transactions — Sotheby's core operational and financial system","Managing the online bidding process for live and online auctions","Sending automated marketing and transactional emails to clients"], explain:"✅ SAP is Sotheby's core financial system — every transaction flows through it." },
+  { emoji:"📤", q:"What is 'Sell with Sotheby's'?", opts:["The tool clients use to submit potential consignments via the website, also known as Pricing Platform","A printed brochure distributed to VIP clients outlining Sotheby's private sale offering","The specialist department responsible for managing all post-sale settlements"], explain:"✅ 'Sell with Sotheby's' is the consignment submission tool on the website — the front door for new consignors." },
+  { emoji:"💸", q:"What is the 'Seller's Commission'?", opts:["A commission paid by the consignor to Sotheby's, deducted from the hammer price","An additional fee charged to the buyer on top of the standard buyer's premium","The overhead premium applied to all lots sold in the global salesrooms"], explain:"✅ The seller's commission is Sotheby's fee for acting as agent — typically 10% of the hammer price." },
+  { emoji:"🏁", q:"What is 'Settlement' in the auction process?", opts:["The post-sale payment and ownership transfer process between buyer and seller","The moment the hammer falls and a lot is officially sold to the highest bidder","The formal withdrawal of a lot from a sale before any bidding has taken place"], explain:"✅ Settlement is when money changes hands and ownership formally transfers from seller to buyer." },
+  { emoji:"📨", q:"What is 'Sendgrid' used for?", opts:["An email sending service for transactional notifications like auction openings and lot closings","The internal system used to manage all shipping and logistics for sold lots","A secure file-sharing platform used for exchanging documents between departments"], explain:"✅ Sendgrid is the email service that sends transactional notifications like auction opens and lot closings." },
+  { emoji:"💳", q:"What is 'SFS'?", opts:["Sotheby's Financial Services — the lending arm providing liquidity against fine art and collectibles","Sotheby's Fulfilment Services — the team managing shipping of purchased lots worldwide","Sotheby's Fine Art Specialists — the collective name for all specialist departments"], explain:"✅ SFS lets collectors unlock liquidity from their collections without having to sell — using art as collateral." },
+  { emoji:"❄️", q:"What is 'Snowflake' at Sotheby's?", opts:["The growing repository of all Sotheby's data, used for reports and analysis","A nickname used internally for very rare lots offered without a reserve price","A cold outreach tool used by relationship managers to identify new prospects"], explain:"✅ Snowflake is Sotheby's data warehouse — the single source of truth for analytics and reporting." },
+  { emoji:"🖥️", q:"What is 'Splashtop' used for?", opts:["Secure remote access allowing IT to resolve PC and Mac issues across the organisation","Streaming live auction video to remote bidders and global online viewers","Hosting and managing Sotheby's Metaverse NFT platform and digital sales"], explain:"✅ Splashtop gives IT secure remote access to fix device issues across the organisation." },
+  { emoji:"📊", q:"What is 'Tableau' used for at Sotheby's?", opts:["A reporting and data visualisation platform for client data and transaction analytics","A tool used by marketing to manage and schedule email campaigns to clients","A platform used by specialists to manage lot photography and image production"], explain:"✅ Tableau is where the BI team builds visual reports and dashboards for the business." },
+  { emoji:"📞", q:"What is 'Telephone Bidding'?", opts:["Bidding via phone with a Sotheby's representative who relays your bids to the auctioneer","A way to register a maximum absentee bid before an auction begins","A bidding method available exclusively through the Sotheby's mobile application"], explain:"✅ Telephone bidding lets clients participate in real time without being in the room." },
+  { emoji:"🥈", q:"Who is the 'Underbidder'?", opts:["The second-highest bidder — the person who was just outbid when the hammer fell","The auctioneer's assistant who records bids during a live sale","A client who failed to pass the identity verification process before bidding"], explain:"✅ The underbidder is one paddle-raise away from owning the lot — often the most important person in the room!" },
+  { emoji:"🛒", q:"What is 'Ultra Commerce'?", opts:["A commerce platform for B2B, B2C and marketplace models managing products, orders and customer data","Sotheby's internal nickname for its premium lot and evening sale auction format","An analytics tool used to track conversion rates and revenue in online auctions"], explain:"✅ Ultra Commerce powers Sotheby's e-commerce capabilities for buy-now and retail sales." },
+  { emoji:"🏛️", q:"What is the 'VAL' platform?", opts:["The Valuations platform used to generate formal documentation of client collections","The Viking Auction Listing tool used to input and manage individual lot data","A vendor assessment log used to evaluate and onboard third-party suppliers"], explain:"✅ VAL (Valuations) is used by specialists to produce formal valuation documents for client collections." },
+  { emoji:"💰", q:"What is a 'Valuation' at Sotheby's?", opts:["A detailed description and current value of property used for insurance, estate planning and loans","An informal pricing guide prepared to help consignors decide whether to sell at auction","The hammer price achieved for a lot, as published immediately after the sale"], explain:"✅ Valuations are for insurance, estate planning, charitable gifts and loans — distinct from auction estimates." },
+  { emoji:"⚙️", q:"What is 'Viking'?", opts:["The internal software system that runs Sotheby's auctions — also called ADM or Admin","The name for Sotheby's shipping and logistics management system","An informal nickname used for the compliance and anti-money-laundering team"], explain:"✅ Viking is the heart of Sotheby's auction operations — where sales are built, managed, and run." },
+  { emoji:"🎨", q:"What is 'Your Majesty'?", opts:["An external design agency hired to deliver the Catalogue Notes experience on Auction Lot PDPs","Sotheby's dedicated internal design team based in New York and London","An exclusive private client tier for ultra-high-net-worth collectors and institutions"], explain:"✅ Your Majesty (yourmajesty.co) is the external agency behind the Catalogue Notes design on lot pages." },
+  { emoji:"🚫", q:"What does 'Withdrawn' mean for a lot?", opts:["The lot was removed from sale before bidding began","The lot sold at auction but below its published low estimate","The lot was relisted in a subsequent sale after failing to reach its reserve"], explain:"✅ A withdrawn lot never makes it to the auction — it's pulled before the sale starts." },
+  { emoji:"🧾", q:"What does an 'Advance Bid' do?", opts:["Places a maximum bid ahead of the auction which Sotheby's executes on your behalf during the live sale","Locks in a purchase price before the reserve has been formally agreed with the consignor","Guarantees you will win the lot at a price within the published estimate range"], explain:"✅ Advance bids are placed before the gavel — Sotheby's executes them at the lowest possible price in the live auction." },
+  { emoji:"📊", q:"What is 'Bottom Line Performance'?", opts:["A company's net earnings after all costs, fees, taxes and interest — deeper than top-line revenue","The hammer price total recorded on the final lot of a marquee evening sale","The sell-through rate achieved across all lots in a given auction or sale series"], explain:"✅ Bottom line performance = net profit. It reflects all costs deducted, not just revenue earned." },
+  { emoji:"🗂️", q:"What is 'FreshDesk' used for?", opts:["A helpdesk tool used for managing and resolving client support enquiries","A CRM platform used to log and track new consignment opportunities","A workflow tool used to manage lot photography and image approval processes"], explain:"✅ FreshDesk is Sotheby's client support helpdesk — handling incoming queries and issues." },
+  { emoji:"💼", q:"What is 'FreshSales'?", opts:["The CRM solution primarily used to enter and manage consignment opportunities","A tool for creating and publishing online auction listings and lot descriptions","A financial reporting platform used to analyse and present post-sale results"], explain:"✅ FreshSales is the CRM where Sotheby's specialists log and manage consignment leads." },
+  { emoji:"🖌️", q:"What is 'Figma' used for at Sotheby's?", opts:["A design tool used to create product and interface designs","A content management system for publishing editorials to sothebys.com","A catalogue platform for writing and managing lot descriptions and notes"], explain:"✅ Figma is Sotheby's design tool — used by P&T and design teams to create product interfaces." },
+  { emoji:"📌", q:"What is a 'Gavel'?", opts:["Another name for the auctioneer's hammer — when it falls, the lot is sold","The minimum bid required to open bidding on any lot in the sale","The numbered paddle raised by bidders to signal their offer to the auctioneer"], explain:"✅ The gavel and the hammer are the same thing — when it falls, the lot is sold!" },
+  { emoji:"🔢", q:"What is a 'Starting Bid'?", opts:["The lowest possible bid you can place on a lot — may still be below the reserve","The auctioneer's first suggested price, always set above the published estimate","The reserve price set by the consignor and communicated publicly in the catalogue"], explain:"✅ The starting bid is your floor — but be aware it may still be below the confidential reserve." },
+  { emoji:"🏆", q:"What is a 'Success Fee'?", opts:["An additional seller fee charged when the hammer price exceeds the high estimate","A bonus paid by Sotheby's directly to the winning bidder after the sale","The buyer's premium rate applied specifically to lots sold above one million dollars"], explain:"✅ A success fee kicks in when a lot outperforms — an extra charge when the hammer exceeds the high estimate." },
+  { emoji:"👑", q:"Who are 'High Profile Clients' at Sotheby's?", opts:["Royalty, CEOs and billionaires — the highest tier of Sotheby's clientele requiring bespoke management","Clients who have successfully purchased more than ten lots across Sotheby's sales","Collectors who have maintained a registered account with Sotheby's for over five years"], explain:"✅ Sotheby's top-tier clients include royalty, CEOs and billionaires — requiring bespoke relationship management." },
+  { emoji:"📑", q:"What is 'Cataloguing'?", opts:["Factual information about a lot — artist, description, year, provenance, exhibitions and publications","The process of professionally photographing every lot ahead of the auction","Agreeing the reserve price and estimates with the consignor before the sale"], explain:"✅ Cataloguing is the scholarly backbone of every auction — published in both print and online editions." },
+  { emoji:"📅", q:"What is a 'Cataloguing Deadline'?", opts:["The cut-off date for a lot to be included in the printed and online auction catalogue","The date by which all reserve prices must be formally agreed with consignors","The last possible date on which a consignor may withdraw a lot from the sale"], explain:"✅ Miss the cataloguing deadline and your lot won't appear in the catalogue for that sale." },
+  { emoji:"🗝️", q:"What is a 'Contact Type' at Sotheby's?", opts:["A category — such as business contact or strategy contact — used to classify client relationships","The preferred bidding method recorded against a client's account in the system","The tiered verification level that controls a registered client's bidding rights"], explain:"✅ Contact types categorise how Sotheby's records and manages different client relationships in its systems." },
+  { emoji:"🔑", q:"What is the 'Main Contact' in the client database?", opts:["The designated primary contact for a client — only one is permitted per client record","The relationship manager assigned as the lead account holder for a client","The primary billing address used when generating invoices for a client's purchases"], explain:"✅ Each client has one Main Contact — the primary point of communication in Sotheby's systems." },
+  { emoji:"🏦", q:"What is 'UBO' in compliance?", opts:["Ultimate Beneficial Owner — identifying the real person who controls a corporate entity","Undisclosed Bidder Override — a mechanism allowing anonymous bidding on premium lots","Underwriting Bid Option — a financial guarantee mechanism used in major sales"], explain:"✅ UBO (Ultimate Beneficial Owner) identifies the real person behind a corporate bidder — key for AML compliance." },
+  { emoji:"🖥️", q:"What is the 'Internal Sale Results Web'?", opts:["The web-based version of the results tool — offering more detailed sale-level data than the mobile app","The public-facing results page on sothebys.com showing hammer prices after each sale","A real-time dashboard displaying individual client bidding activity during a live auction"], explain:"✅ The web version provides deeper sale-level detail than the mobile app for staff reviewing auction performance." }
+];
+
+let current = 0, score = 0, answered = false, activeQuestions = [], prevScore = null;
+let shuffledOpts = [], correctIdx = -1;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  current = 0; score = 0;
+  activeQuestions = shuffle([...questions]).slice(0, 10);
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  document.getElementById('progressWrap').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = activeQuestions[current];
+  document.getElementById('qLabel').textContent = `Question ${current+1} of 10`;
+  document.getElementById('qEmoji').textContent = q.emoji;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('progressBar').style.width = `${(current/10)*100}%`;
+  document.getElementById('scoreBadge').textContent = `Score: ${score}/10`;
+
+  const indices = shuffle([0, 1, 2]);
+  shuffledOpts = indices.map(i => q.opts[i]);
+  correctIdx = indices.indexOf(0);
+
+  const letters = ['A','B','C'];
+  const opts = document.getElementById('options');
+  opts.innerHTML = shuffledOpts.map((o, i) => `
+    <button class="opt-btn" onclick="selectAnswer(${i})" id="opt${i}">
+      <span class="opt-letter">${letters[i]}</span>${o}
+    </button>`).join('');
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+  document.getElementById('nextBtn').classList.remove('show');
+}
+
+function selectAnswer(i) {
+  if (answered) return;
+  answered = true;
+  const q = activeQuestions[current];
+  const fb = document.getElementById('feedback');
+
+  for (let j = 0; j < 3; j++) {
+    const btn = document.getElementById(`opt${j}`);
+    btn.disabled = true;
+    if (j === correctIdx) btn.classList.add('correct');
+    else if (j === i && i !== correctIdx) btn.classList.add('wrong');
+  }
+
+  if (i === correctIdx) {
+    score++;
+    fb.textContent = q.explain;
+    fb.className = 'feedback correct show';
+    document.getElementById('scoreBadge').textContent = `Score: ${score}/10`;
+  } else {
+    fb.textContent = `❌ Not quite. ${q.explain.replace('✅','💡')}`;
+    fb.className = 'feedback wrong show';
+  }
+
+  const nb = document.getElementById('nextBtn');
+  nb.textContent = current < 9 ? 'Continue →' : 'View Results →';
+  nb.classList.add('show');
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= 10) showResults();
+  else renderQuestion();
+}
+
+function showResults() {
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultsScreen').classList.remove('hidden');
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('scoreBadge').textContent = `Score: ${score}/10`;
+  document.getElementById('resultScore').textContent = `${score}/10`;
+
+  const prevWrap = document.getElementById('prevScoreWrap');
+  if (prevScore !== null) {
+    document.getElementById('prevScore').textContent = `${prevScore}/10`;
+    prevWrap.classList.remove('hidden');
+  } else {
+    prevWrap.classList.add('hidden');
+  }
+  prevScore = score;
+
+  let emoji, msg, sub;
+  if (score === 10) { emoji='🏆'; msg="Perfect. A true connoisseur."; sub="Sotheby's would be lucky to have you on the saleroom floor."; }
+  else if (score >= 8) { emoji='🥇'; msg="Excellent — you clearly know your lots."; sub="A few more paddles raised and you'd be unstoppable."; }
+  else if (score >= 6) { emoji='🥈'; msg="A solid result. You know the saleroom."; sub="A little more study and you'll be a true expert."; }
+  else if (score >= 4) { emoji='🥉'; msg="A promising start."; sub="We recommend a closer read of the auction catalogue."; }
+  else { emoji='📚'; msg="Time to study up."; sub="Even the best bidders start somewhere. Try again!"; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('resultSub').textContent = sub;
+}
+
+function restartQuiz() {
+  document.getElementById('resultsScreen').classList.add('hidden');
+  document.getElementById('progressBar').style.width = '0%';
+  startQuiz();
+}
+
+function goHome() {
+  const quizVisible = !document.getElementById('quizScreen').classList.contains('hidden');
+  if (quizVisible) { showConfirm(); return; }
+  doGoHome();
+}
+
+function showConfirm() {
+  document.getElementById('confirmModal').classList.remove('hidden');
+  document.getElementById('confirmModal').style.display = 'flex';
+}
+
+function dismissConfirm() {
+  document.getElementById('confirmModal').classList.add('hidden');
+}
+
+function confirmHome() {
+  document.getElementById('confirmModal').classList.add('hidden');
+  doGoHome();
+}
+
+function doGoHome() {
+  document.getElementById('resultsScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('scoreBadge').textContent = 'Score: 0/10';
+  document.getElementById('startScreen').classList.remove('hidden');
+}
+
+document.addEventListener('keydown', function(e) {
+  const tag = document.activeElement.tagName;
+  if (tag === 'BUTTON' || tag === 'INPUT') document.activeElement.blur();
+
+  const key = e.key.toUpperCase();
+  const startVisible   = !document.getElementById('startScreen').classList.contains('hidden');
+  const quizVisible    = !document.getElementById('quizScreen').classList.contains('hidden');
+  const resultsVisible = !document.getElementById('resultsScreen').classList.contains('hidden');
+
+  if (startVisible && key === 'ENTER') { startQuiz(); return; }
+
+  if (quizVisible) {
+    if (key === 'H') { goHome(); return; }
+    if (!answered && key === 'A') { selectAnswer(0); return; }
+    if (!answered && key === 'B') { selectAnswer(1); return; }
+    if (!answered && key === 'C') { selectAnswer(2); return; }
+    if (answered && key === 'ENTER') { nextQuestion(); return; }
+  }
+
+  if (resultsVisible) {
+    if (key === 'H') { goHome(); return; }
+    if (key === 'ENTER') { restartQuiz(); return; }
+  }
+});
+</script>
+</body>
+</html>
